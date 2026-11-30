@@ -1,10 +1,10 @@
-from gps_simulation.drone_mavlink import DroneMavlink
+from drone_mavlink import DroneMavlink
 import csv
 import math
 import os
 import time
 from datetime import datetime
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
 
 # ============================================================
 # Configuration
@@ -21,8 +21,6 @@ log_start = time.monotonic()
 previous_loop_time = None
 last_observed_mode = None
 
-# Latest TarLand diagnostics received from ArduPilot.
-# Populated when DroneMavlink exposes its received diagnostic messages.
 tarland_latest = {}
 
 LOG_FIELDS = [
@@ -58,14 +56,14 @@ LOG_FIELDS = [
 # CSV logging
 # ============================================================
 
-LOG_DIR = "/mnt/c/Tarland/LOG files"
+LOG_DIR = "/home/rasas-lab/Ardupilot/python/TARLAND_logs"
 # Create the directory if it does not exist
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # Use system local time for the filename
 RUN_ID = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
 
-LOG_FILE = os.path.join(LOG_DIR, f"tarland_hitl_{RUN_ID}.csv")
+LOG_FILE = os.path.join(LOG_DIR, f"tarland_flight_test_stationary_target_{RUN_ID}.csv")
 
 # --------------------------------------------------
 # Initialize CSV logger
@@ -147,20 +145,10 @@ target_east_log = []
 # ============================================================
 
 print("Connecting to vehicle...")
-connection = DroneMavlink(connection_string="udp:127.0.0.1:14550")
+connection = DroneMavlink(connection_string="udp:127.0.0.1:14552")
 
 try:
-    log_event("SCRIPT_START", details="HITL target-follow experiment started")
-
-    # --------------------------------------------------------
-    # GUIDED
-    # --------------------------------------------------------
-
-    print("Setting GUIDED mode...")
-    log_event("MODE_CHANGE_REQUEST", mode_change="GUIDED")
-
-    connection.set_mode("GUIDED")
-    time.sleep(2)
+    log_event("SCRIPT_START", details="Flight_test target-follow experiment started")
 
     log_event(
         "MODE_AFTER_GUIDED_REQUEST",
@@ -199,45 +187,16 @@ try:
         drone_vz=drone_home_vz,
     )
 
-    # --------------------------------------------------------
-    # Arm and take off
-    # --------------------------------------------------------
-
-    print("Arming vehicle...")
-    log_event("ARM_REQUEST")
-    connection.arm_vehicle()
-    time.sleep(2)
-
-    print("Taking off...")
     connection.drone_yaw_alignment_fix()
-    connection.takeoff(TAKEOFF_ALT_M)
-
-    log_event("TAKEOFF_REQUEST", details=f"Altitude={TAKEOFF_ALT_M} m")
-
-    while True:
-        msg = connection.request_message(33, "GLOBAL_POSITION_INT")
-        takeoff_alt = round(msg.relative_alt / 1000.0)
-
-        print(f"Takeoff altitude = {takeoff_alt} m")
-
-        log_event(
-            "TAKEOFF_ALTITUDE_CHECK",
-            drone_relative_alt=msg.relative_alt / 1000.0,
-            details=f"Rounded altitude={takeoff_alt} m",
-        )
-
-        if takeoff_alt >= 9:
-            print("Reached the takeoff altitude")
-            break
-
-        time.sleep(0.2)
-
+    if connection.is_armed():
+        print("drone is armed")
+   
     # --------------------------------------------------------
     # Initial target location and velocity
     # --------------------------------------------------------
 
-    offset_north = 20.0
-    offset_east = -20.0
+    offset_north = 0
+    offset_east = 0
 
     offset_distance = math.hypot(offset_north, offset_east)
     print(f"Target initial offset distance = {offset_distance:.2f} m")
@@ -253,8 +212,9 @@ try:
     # These velocities must use the units expected by follow_target().
     # Verify whether get_gps_position() returns m/s or cm/s before
     # deriving target velocity from the drone's reported velocity.
-    target_vx = drone_home_vx + 2.1213
-    target_vy = drone_home_vy + 2.1213
+
+    target_vx = 0.0 
+    target_vy = 0.0 
     target_vz = 0.0
 
     log_event(
@@ -266,16 +226,6 @@ try:
         target_vy=target_vy,
         target_vz=target_vz,
     )
-
-    # --------------------------------------------------------
-    # Switch to TARLAND
-    # --------------------------------------------------------
-
-    print("Switching to TARLAND...")
-    log_event("MODE_CHANGE_REQUEST", mode_change="TARLAND")
-
-    connection.set_mode("TARLAND")
-    time.sleep(0.2)
 
     mode_after_request = get_mode_safely()
     log_event(
@@ -289,8 +239,9 @@ try:
     # --------------------------------------------------------
     # Target tracking loop
     # --------------------------------------------------------
+    # time.sleep(30)
 
-    while True:
+    while connection.is_armed():
         loop_start = time.monotonic()
 
         if previous_loop_time is None:
@@ -391,15 +342,17 @@ try:
             target_send_end_s=round(send_end - log_start, 6),
         )
 
-        # Stop condition retained from your original experiment.
-        if drone_relative_alt <= 0:
-            print("Drone is at ground level. Stopping simulation.")
-            log_event(
-                "SIMULATION_STOP_CONDITION",
-                flight_mode=current_mode,
-                drone_relative_alt=drone_relative_alt,
-                details="Relative altitude <= 0",
-            )
+        # if connection.arm_vehicle()  True:
+        #     print("Drone is at ground level. Stopping simulation.")
+        #     log_event(
+        #         "SIMULATION_STOP_CONDITION",
+        #         flight_mode=current_mode,
+        #         drone_relative_alt=drone_relative_alt,
+        #         details="Reached ground level, stopping simulation.",
+        #     )
+        #     break
+        if not connection.is_armed():
+            print("Vehicle is disarmed. Exiting loop.")  
             break
 
         # Aim for DT seconds between loop starts.
@@ -418,67 +371,3 @@ except Exception as exc:
 finally:
     close_log()
 
-
-# ============================================================
-# Plot trajectories if data was collected
-# ============================================================
-
-if drone_north_log and target_north_log:
-    plt.figure(figsize=(10, 10))
-
-    plt.plot(
-        drone_east_log,
-        drone_north_log,
-        "b",
-        linewidth=2,
-        label="Drone",
-    )
-    plt.plot(
-        target_east_log,
-        target_north_log,
-        "r",
-        linewidth=2,
-        label="Target",
-    )
-
-    plt.scatter(
-        drone_east_log[0],
-        drone_north_log[0],
-        color="blue",
-        marker="o",
-        s=80,
-        label="Drone Start",
-    )
-    plt.scatter(
-        target_east_log[0],
-        target_north_log[0],
-        color="red",
-        marker="o",
-        s=80,
-        label="Target Start",
-    )
-
-    plt.scatter(
-        drone_east_log[-1],
-        drone_north_log[-1],
-        color="blue",
-        marker="x",
-        s=100,
-        label="Drone End",
-    )
-    plt.scatter(
-        target_east_log[-1],
-        target_north_log[-1],
-        color="red",
-        marker="x",
-        s=100,
-        label="Target End",
-    )
-
-    plt.xlabel("East (m)")
-    plt.ylabel("North (m)")
-    plt.title("Drone and Target Trajectories")
-    plt.grid(True)
-    plt.legend()
-    plt.axis("equal")
-    plt.show()

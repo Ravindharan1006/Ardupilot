@@ -1,4 +1,4 @@
-from gps_simulation.drone_mavlink import DroneMavlink
+from drone_mavlink import DroneMavlink
 import time
 import math
 import matplotlib.pyplot as plt

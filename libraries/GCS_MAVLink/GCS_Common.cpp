@@ -1,3 +1,31 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /*
   Common GCS MAVLink functions for all vehicle types
 
@@ -3801,8 +3829,8 @@ void GCS_MAVLINK::handle_statustext(const mavlink_message_t &msg) const
     if (msg.sysid != gcs().sysid_gcs()) {
         offset = hal.util->snprintf(text,
                                     max_prefix_len,
-                                    "SRC=%u/%u:",
-                                    msg.sysid,
+                                    "SRC=%lu/%u:",
+                                    (unsigned long)msg.sysid,
                                     msg.compid);
         offset = MIN(offset, max_prefix_len);
     }

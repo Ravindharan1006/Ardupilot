@@ -149,9 +149,9 @@ bool MAVLink_routing::check_and_forward(GCS_MAVLINK &in_link, const mavlink_mess
 
     bool broadcast_system = (target_system == 0 || target_system == -1);
     bool broadcast_component = (target_component == 0 || target_component == -1);
-    bool match_system = broadcast_system || (target_system == mavlink_system.sysid);
+    bool match_system = broadcast_system || (target_system == (int16_t)mavlink_system.sysid);
     bool match_component = match_system && (broadcast_component || 
-                                            (target_component == mavlink_system.compid));
+                                            (target_component == (int16_t)mavlink_system.compid));
     bool process_locally = match_system && match_component;
 
     // don't ever forward data from a private channel

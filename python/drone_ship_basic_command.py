@@ -1,5 +1,5 @@
-from gps_simulation.drone_mavlink import DroneMavlink
-from gps_simulation.rover_mavlink import RoverMavlink
+from drone_mavlink import DroneMavlink
+from rover_mavlink import RoverMavlink
 import time
 
 if __name__ == "__main__":

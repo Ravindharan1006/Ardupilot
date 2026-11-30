@@ -2037,6 +2037,7 @@ class ModeTarLand: public  ModeGuided {
 public:
     // inherit constructor
     using ModeGuided::Mode;
+    ModeTarLand(void);
     Number mode_number() const override {return Number::TARLAND;};
 
     bool init(bool ignore_checks) override;
@@ -2067,6 +2068,8 @@ public:
     };
 
     SubMode state() { return _state; }
+
+    static const struct AP_Param::GroupInfo var_info[];
     
 protected:
 
@@ -2086,6 +2089,13 @@ private:
     bool landed = false;
     bool land_initialized = false;
     bool has_target_info = false;
+
+    AP_Float _min_descent_alt_off;   // m
+    AP_Float _min_follow_dist;       // m
+    AP_Float _hover_alt;             // m
+    AP_Float _intermediate_alt;      // m
+    AP_Float _intermediate_dist;     // m
+    AP_Float _soft_descent_speed;    // cm/s
 
     void log_tarland_diagnostics();
     uint32_t last_diag_ms = 0;

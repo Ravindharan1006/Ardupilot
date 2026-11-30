@@ -2,18 +2,67 @@
 
 #if MODE_TARLAND_ENABLED
 
-#define MIN_DESCENT_ALT_OFF 1.5f   // switch to LAND at 0.5 m above target
-#define MIN_FOLLOW_DIST     0.5f   // horizontal error must be <= 0.5 m
-#define HOVER_ALT           20.0f  // normal follow altitude
-#define INTERMEDIATE_ALT    10.0f
-#define INTERMEDIATE_DIST   5.0f
+// #define MIN_DESCENT_ALT_OFF 1.5f   // switch to Landing at 1.0 m above target
+// #define MIN_FOLLOW_DIST     1.0f   // horizontal error must be <= 1.0 m
+// #define HOVER_ALT           15.0f  // normal follow altitude
+// #define INTERMEDIATE_ALT    10.0f
+// #define INTERMEDIATE_DIST   5.0f
 
-#define TARLAND_SOFT_DESCENT_SPEED_CMS 30.0f  // Downward speed: cm/s
+// #define TARLAND_SOFT_DESCENT_SPEED_CMS 30.0f  // Downward speed: cm/s
 
+const AP_Param::GroupInfo ModeTarLand::var_info[] = {
+
+    // @Param: DESC_OFS
+    // @DisplayName: TarLand final descent offset
+    // @Description: Height above target at which the vehicle switches to LAND
+    // @Units: m
+    // @Range: 0.2 5
+    // @User: Standard
+    AP_GROUPINFO("DESC_OFS", 1, ModeTarLand, _min_descent_alt_off, 1.5f),
+
+    // @Param: FOLL_DIST
+    // @DisplayName: TarLand max horizontal error for descent
+    // @Units: m
+    // @Range: 0.1 5
+    // @User: Standard
+    AP_GROUPINFO("FOLL_DIST", 2, ModeTarLand, _min_follow_dist, 1.0f),
+
+    // @Param: HOVER_ALT
+    // @DisplayName: TarLand follow altitude
+    // @Units: m
+    // @User: Standard
+    AP_GROUPINFO("HOVER_ALT", 3, ModeTarLand, _hover_alt, 15.0f),
+
+    // @Param: INT_ALT
+    // @DisplayName: TarLand intermediate altitude
+    // @Units: m
+    // @User: Standard
+    AP_GROUPINFO("INT_ALT", 4, ModeTarLand, _intermediate_alt, 10.0f),
+
+    // @Param: INT_DIST
+    // @DisplayName: TarLand intermediate distance
+    // @Units: m
+    // @User: Standard
+    AP_GROUPINFO("INT_DIST", 5, ModeTarLand, _intermediate_dist, 5.0f),
+
+    // @Param: DESC_SPD
+    // @DisplayName: TarLand soft descent speed
+    // @Units: cm/s
+    // @Range: 10 200
+    // @User: Standard
+    AP_GROUPINFO("DESC_SPD", 6, ModeTarLand, _soft_descent_speed, 30.0f),
+
+    AP_GROUPEND
+};
 /**
  * mode_tarland.cpp - follow another mavlink enabled vehicle and land on it
  * Use AP_FOLLOW library to achieve follow the target
  */
+ModeTarLand::ModeTarLand(void) : ModeGuided()
+{
+    AP_Param::setup_object_defaults(this, var_info);
+}
+
 bool ModeTarLand::init(bool ignore_checks)
 {
 
@@ -89,9 +138,7 @@ void ModeTarLand::run()
     get_target_info();
 
     if (!has_target_info) {
-        // GCS_SEND_TEXT(MAV_SEVERITY_WARNING,
-        //     "Has Target Info=%d ",
-        //     (int)has_target_info);
+        GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "TL: no target info");
         return;
     }
 
@@ -115,10 +162,10 @@ void ModeTarLand::run()
     //
     // Follow target at normal altitude = 40 m
     // =========================================================
-    if (actual_dist_xy > INTERMEDIATE_DIST) {
+    if (actual_dist_xy > _intermediate_dist.get()) {
 
         // Vector3f offset = g2.follow.get_offset();
-        Vector3f offset = {0, 0, -HOVER_ALT};
+        Vector3f offset = {0, 0, -_hover_alt.get()};
 
         g2.follow.set_offset(offset, offset_type);
 
@@ -136,12 +183,12 @@ void ModeTarLand::run()
     // while continuing to track the moving target.
     // =========================================================
     
-    if (actual_dist_xy > MIN_FOLLOW_DIST) {
+    if (actual_dist_xy > _min_follow_dist.get()) {
 
         // Vector3f offset = g2.follow.get_offset();
-        Vector3f offset = {0, 0, -INTERMEDIATE_ALT};
+        Vector3f offset = {0, 0, -_intermediate_alt.get()};
 
-        // offset.z = -INTERMEDIATE_ALT;
+        // offset.z = -_intermediate_alt.get();
 
         g2.follow.set_offset(offset, offset_type);
 
@@ -159,12 +206,12 @@ void ModeTarLand::run()
     // the offset zero altitude of 1 m.
     // =========================================================
     
-    if (dist_vec.z > MIN_DESCENT_ALT_OFF) {
+    if (dist_vec.z > _min_descent_alt_off.get()) {
 
         // Vector3f offset = g2.follow.get_offset();
-        Vector3f offset = {0, 0, -MIN_DESCENT_ALT_OFF};
+        Vector3f offset = {0, 0, -_min_descent_alt_off.get()};
 
-        // offset.z = -MIN_DESCENT_ALT_OFF;
+        // offset.z = -_min_descent_alt_off.get();
 
         g2.follow.set_offset(offset, offset_type);
 
@@ -173,19 +220,7 @@ void ModeTarLand::run()
         return;
     }
 
-    // if (actual_dist_xy <= MIN_FOLLOW_DIST &&
-    //     dist_vec.z <= MIN_DESCENT_ALT_OFF) {
-    //     GCS_SEND_TEXT(MAV_SEVERITY_NOTICE,
-    //                 "LAND CMD PASSED | XY: %.3f m | Z: %.3f m",
-    //                 actual_dist_xy,
-    //                 dist_vec.z);
-
-    //     gcs().send_named_float("TL_EVT", 1);  // 1 = TarLand -> LAND handoff
-    //     set_mode(Mode::Number::LAND, ModeReason::UNKNOWN);
-
-    //     return;
-    // }
-
+ 
     // =========================================================
     // PHASE 4: SOFT LANDING
     //
@@ -193,8 +228,8 @@ void ModeTarLand::run()
     // Target-relative vertical distance <= 1.5 m
     // =========================================================
    
-    if (actual_dist_xy <= MIN_FOLLOW_DIST &&
-        dist_vec.z <= MIN_DESCENT_ALT_OFF) {
+    if (actual_dist_xy <= _min_follow_dist.get() &&
+        dist_vec.z <= _min_descent_alt_off.get()) {
 
         soft_land_target();
         return;
@@ -205,8 +240,6 @@ void ModeTarLand::run()
 void ModeTarLand::get_target_info()
 {
 
-    // GCS_SEND_TEXT(MAV_SEVERITY_WARNING,
-    //         "Call follow mode");
     has_target_info = g2.follow.get_target_dist_and_vel_NED_m(dist_vec, dist_vec_offs, target_vel);
 }
 
@@ -228,7 +261,7 @@ void ModeTarLand::follow_target(bool soft_landing)
     
     if (soft_landing) {
         // NEU frame: negative Z means downward.
-        desired_velocity_neu_cms.z = -TARLAND_SOFT_DESCENT_SPEED_CMS - target_vel.z * 100.0f;
+        desired_velocity_neu_cms.z = -_soft_descent_speed.get() - target_vel.z * 100.0f;
     }
     
     // limit the velocity for obstacle/fence avoidance

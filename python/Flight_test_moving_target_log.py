@@ -236,7 +236,7 @@ try:
     # Initial target location and velocity
     # --------------------------------------------------------
 
-    offset_north = 10
+    offset_north = 5
     offset_east = 0
 
     offset_distance = math.hypot(offset_north, offset_east)

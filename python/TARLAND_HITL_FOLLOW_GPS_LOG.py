@@ -1,9 +1,10 @@
-from drone_mavlink import DroneMavlink
+from gps_simulation.drone_mavlink import DroneMavlink
 import csv
 import math
 import os
 import time
 from datetime import datetime
+import matplotlib.pyplot as plt
 
 # ============================================================
 # Configuration
@@ -25,7 +26,6 @@ last_observed_mode = None
 tarland_latest = {}
 
 LOG_FIELDS = [
-    "event",
     "elapsed_s",
     "loop_dt_s",
     "scheduled_dt_s",
@@ -58,8 +58,8 @@ LOG_FIELDS = [
 # CSV logging
 # ============================================================
 
-LOG_DIR = "/home/rasas-lab/Ardupilot/python/TARLAND_logs" # Change this to your desired log directory
-
+LOG_DIR = "/mnt/c/Tarland/LOG files"
+# Create the directory if it does not exist
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # Use system local time for the filename
@@ -81,7 +81,6 @@ def log_event(event, **values):
 
     row.update(
         {
-            "event": event,
             "elapsed_s": round(time.monotonic() - log_start, 6),
         }
     )
@@ -131,6 +130,16 @@ def close_log():
         log_file.close()
 
     print(f"\nCSV log saved: {os.path.abspath(LOG_FILE)}")
+
+
+# ============================================================
+# Trajectory arrays
+# ============================================================
+
+drone_north_log = []
+drone_east_log = []
+target_north_log = []
+target_east_log = []
 
 
 # ============================================================
@@ -227,8 +236,8 @@ try:
     # Initial target location and velocity
     # --------------------------------------------------------
 
-    offset_north = 10.0
-    offset_east = 0
+    offset_north = 20.0
+    offset_east = -20.0
 
     offset_distance = math.hypot(offset_north, offset_east)
     print(f"Target initial offset distance = {offset_distance:.2f} m")
@@ -244,8 +253,8 @@ try:
     # These velocities must use the units expected by follow_target().
     # Verify whether get_gps_position() returns m/s or cm/s before
     # deriving target velocity from the drone's reported velocity.
-    target_vx = drone_home_vx + 0.8
-    target_vy = drone_home_vy + 0.3
+    target_vx = drone_home_vx + 2.1213
+    target_vy = drone_home_vy + 2.1213
     target_vz = 0.0
 
     log_event(
@@ -329,6 +338,11 @@ try:
             f"Relative altitude={drone_relative_alt}"
         )
 
+        target_north_log.append(target_north)
+        target_east_log.append(target_east)
+        drone_north_log.append(drone_north)
+        drone_east_log.append(drone_east)
+
         # Send the target update and measure the wrapper-call duration.
         send_start = time.monotonic()
 
@@ -404,4 +418,67 @@ except Exception as exc:
 finally:
     close_log()
 
-print(f"Plot with: python plot_tarland_log.py {os.path.abspath(LOG_FILE)}")
+
+# ============================================================
+# Plot trajectories if data was collected
+# ============================================================
+
+if drone_north_log and target_north_log:
+    plt.figure(figsize=(10, 10))
+
+    plt.plot(
+        drone_east_log,
+        drone_north_log,
+        "b",
+        linewidth=2,
+        label="Drone",
+    )
+    plt.plot(
+        target_east_log,
+        target_north_log,
+        "r",
+        linewidth=2,
+        label="Target",
+    )
+
+    plt.scatter(
+        drone_east_log[0],
+        drone_north_log[0],
+        color="blue",
+        marker="o",
+        s=80,
+        label="Drone Start",
+    )
+    plt.scatter(
+        target_east_log[0],
+        target_north_log[0],
+        color="red",
+        marker="o",
+        s=80,
+        label="Target Start",
+    )
+
+    plt.scatter(
+        drone_east_log[-1],
+        drone_north_log[-1],
+        color="blue",
+        marker="x",
+        s=100,
+        label="Drone End",
+    )
+    plt.scatter(
+        target_east_log[-1],
+        target_north_log[-1],
+        color="red",
+        marker="x",
+        s=100,
+        label="Target End",
+    )
+
+    plt.xlabel("East (m)")
+    plt.ylabel("North (m)")
+    plt.title("Drone and Target Trajectories")
+    plt.grid(True)
+    plt.legend()
+    plt.axis("equal")
+    plt.show()

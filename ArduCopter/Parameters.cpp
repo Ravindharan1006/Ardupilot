@@ -1208,6 +1208,12 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     AP_GROUPINFO("FSTRATE_DIV", 10, ParametersG2, att_decimation, 1),
 #endif
 
+#if MODE_TARLAND_ENABLED
+    // @Group: TLND_
+    // @Path: mode_tarland.cpp
+    AP_SUBGROUPPTR(mode_tarland_ptr, "TLND_", 11, ParametersG2, ModeTarLand),
+#endif
+
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND
@@ -1256,6 +1262,9 @@ ParametersG2::ParametersG2(void) :
 #endif
 #if MODE_ZIGZAG_ENABLED
     ,mode_zigzag_ptr(&copter.mode_zigzag)
+#endif
+#if MODE_TARLAND_ENABLED
+    ,mode_tarland_ptr(&copter.mode_tarland)
 #endif
 #if MODE_ACRO_ENABLED || MODE_SPORT_ENABLED
     ,command_model_acro_rp(ACRO_RP_RATE_DEFAULT, ACRO_RP_EXPO_DEFAULT, 0.0f)

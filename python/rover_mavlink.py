@@ -1,5 +1,5 @@
 from pymavlink import mavutil
-from gps_simulation.mavlink_interface import MAVLinkInterface
+from mavlink_interface import MAVLinkInterface
 from pymavlink.dialects.v20 import common as mavlink2
 
 import numpy as np

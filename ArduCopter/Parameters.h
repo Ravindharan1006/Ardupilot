@@ -623,6 +623,10 @@ public:
     void *mode_zigzag_ptr;
 #endif
 
+#if MODE_TARLAND_ENABLED
+    void *mode_tarland_ptr;
+#endif
+
     // command model parameters
 #if MODE_ACRO_ENABLED || MODE_SPORT_ENABLED
     AC_CommandModel command_model_acro_rp;

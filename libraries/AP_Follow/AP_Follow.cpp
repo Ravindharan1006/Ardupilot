@@ -629,7 +629,7 @@ bool AP_Follow::should_handle_message(const mavlink_message_t &msg) const
     }
 
     // skip message if not from our target
-    if (_sysid != 0 && msg.sysid != _sysid) {
+    if (_sysid != 0 && msg.sysid != (uint32_t)_sysid) {
         return false;
     }
 
