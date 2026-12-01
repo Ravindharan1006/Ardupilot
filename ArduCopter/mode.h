@@ -4,6 +4,7 @@
 #include <AP_Math/chirp.h>
 #include <AP_ExternalControl/AP_ExternalControl_config.h> // TODO why is this needed if Copter.h includes this
 #include <AP_HAL/Semaphores.h>
+#include "mode_tarland_fsm.h"
 
 #if AP_COPTER_ADVANCED_FAILSAFE_ENABLED
 #include "afs_copter.h"
@@ -2059,15 +2060,10 @@ public:
     bool set_speed_up(float speed_up_cms) override {return true;};
     bool set_speed_down(float speed_down_cms) override {return true;};
 
-    enum class SubMode: uint8_t {
-        FOLLOW,
-        APPROACH, 
-        DESCENT,
-        FINAL_APPROACH,
-        TOUCHDOWN
-    };
+    // supervisory states (see mode_tarland_fsm.h for the transition table)
+    using SubMode = TarLandFSM::State;
 
-    SubMode state() { return _state; }
+    SubMode state() const { return _state; }
 
     static const struct AP_Param::GroupInfo var_info[];
     
@@ -2078,17 +2074,33 @@ protected:
 
 private:
     
-    SubMode _state = SubMode::FOLLOW;
-    bool _state_complete = false;
+    SubMode _state = SubMode::INITIALIZE;
+    uint32_t _state_entry_ms;
     uint32_t last_log_ms;
     Vector3f dist_vec;           // vector to target vehicle (Position error)  
     Vector3f dist_vec_offs;     // vector to target vehicle + offset (Position error with offset)
     Vector3f target_vel;
     int8_t offset_type = 0;     // Not Relative
-    float target_alt_relative;
-    bool landed = false;
-    bool land_initialized = false;
     bool has_target_info = false;
+
+    // target health tracking (updated every loop in update_target_status())
+    bool     _target_valid;          // fresh + finite estimate available now
+    bool     _valid_flag;            // _valid_since_ms is meaningful
+    bool     _lost_flag;             // _lost_since_ms is meaningful
+    uint32_t _valid_since_ms;
+    uint32_t _lost_since_ms;
+    bool     _xy_ok_flag;
+    bool _have_fix;
+    uint32_t _xy_ok_since_ms;
+    uint32_t _target_age_ms;
+
+    // failsafe bookkeeping
+    int8_t   _retries_used;
+    float    _ref_alt_cm;            // altitude latched on entry to HOLD / ABORT
+    float    _climb_goal_cm;         // height to gain above _ref_alt_cm in HOLD / RECOVERY
+    bool     _recovery_climb_done;
+    uint32_t _last_land_diag_ms;
+    uint32_t _last_status_ms;
 
     AP_Float _min_descent_alt_off;   // m
     AP_Float _min_follow_dist;       // m
@@ -2096,6 +2108,23 @@ private:
     AP_Float _intermediate_alt;      // m
     AP_Float _intermediate_dist;     // m
     AP_Float _soft_descent_speed;    // cm/s
+    AP_Float _trk_timeout;           // s   target age before it is considered lost
+    AP_Float _trk_ok_time;           // s   a condition must hold this long to be trusted
+    AP_Float _hold_timeout;          // s   HOLD -> ABORT
+    AP_Float _hold_climb;            // m   climb when HOLD is entered from DESCENT
+    AP_Float _descent_xy_max;        // m   DESCENT -> HOLD
+    AP_Float _abort_xy;              // m   TERMINAL -> ABORT
+    AP_Float _term_lost_time;        // s   TERMINAL -> ABORT on target loss
+    AP_Float _abort_climb;           // m   RECOVERY safe climb
+    AP_Float _abort_climb_speed;     // cm/s
+    AP_Float _recovery_timeout;      // s   RECOVERY -> LAND
+    AP_Int8  _max_retries;           // RECOVERY -> FOLLOW attempts
+    AP_Float _init_timeout;          // s   INITIALIZE -> ABORT
+    AP_Float _approach_hyst;         // ratio for APPROACH -> HOLD
+
+    AP_Float _term_band;   // m   TERMINAL trigger band above DESC_OFS
+    AP_Float _xy_tol;      // m   hysteresis margin on XY limits
+    AP_Float _loss_tol;    // s   target-invalid time tolerated before HOLD
 
     void log_tarland_diagnostics();
     uint32_t last_diag_ms = 0;
@@ -2108,8 +2137,16 @@ private:
 
 
     void get_target_info();
-    void follow_target(bool soft_landing = false);    
-    void perform_landing();
+    void update_target_status();
+    TarLandFSM::Config make_fsm_config() const;
+    void set_state(SubMode new_state, TarLandFSM::Event ev);
+    void run_state_actions();
+    void command_velocity(const Vector3f &vel_neu_cms);
+    void hold_position() { command_velocity(Vector3f()); }
+    void climb_to_goal(float speed_cms);
+    void do_touchdown();
+    void do_emergency_land();
+    void follow_target(bool soft_landing = false);
     void soft_land_target();
 
     yaw_behaviour get_yaw_behaviour();

@@ -2,8 +2,14 @@
 """
 MAVLink interface for communicating with ArduPilot SITL simulation.
 """
+import os
 import time
-    
+
+# MAVLink 2 must be selected BEFORE pymavlink.mavutil is imported. ArduPilot only
+# sends STATUSTEXT longer than 50 characters (the "TL: A -> B (...)" transition
+# messages) as chunks over MAVLink 2; over MAVLink 1 they are truncated.
+os.environ.setdefault("MAVLINK20", "1")
+
 from numpy import int32
 from pymavlink import mavutil
 import pymavlink.dialects.v20.all as dialect
@@ -31,6 +37,17 @@ class MAVLinkInterface:
         self.connection_string = connection_string
         self.mav_conn = None
         self.connected = False
+
+        # --- FOLLOW_TARGET publisher identity -----------------------------------
+        # The target is published under its own MAVLink system id so that
+        # AP_Follow can be pinned to it (FOLL_SYSID = target_src_system) and
+        # cannot be confused with GCS / script traffic (sysid 255).
+        # Set to None to send as the connection's own id (old behaviour).
+        self.target_src_system = 42
+        self.target_src_component = 191        # MAV_COMP_ID_ONBOARD_COMPUTER
+        self._target_mav = None                # lazily created encoder
+        self._target_clock0 = time.monotonic() # sender clock origin for timestamps
+
         self.connect()
 
     def connect(self):
@@ -219,77 +236,39 @@ class MAVLinkInterface:
     #         ConsoleLogger.log("Prearm checks timed out")
     #     return prearm_status
 
-    def arm_vehicle(self):
-        """
-        Arm the vehicle
-
-        Returns:
-            bool: True if arming was successful, False otherwise
-        """
+    def arm_vehicle(self, timeout=10):
         self.mav_conn.mav.command_long_send(
             self.mav_conn.target_system,
             self.mav_conn.target_component,
             mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,
             0,
-            1,
-            0,0,0,0,0,0
+            1, 0, 0, 0, 0, 0, 0,
         )
 
-        # msg = self.mav_conn.recv_match(type='COMMAND_ACK', blocking=True)
-        # print(msg)
-        # arm_message = self.mav_conn.mav.command_long_encode(
-        #     self.mav_conn.target_system,  # Target system
-        #     self.mav_conn.target_component,  # Target component
-        #     mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,  # Command
-        #     0,  # Confirmation
-        #     1,  # Param 1: 1 to arm, 0 to disarm
-        #     0,
-        #     0,
-        #     0,
-        #     0,
-        #     0,
-        #     0,  # Additional parameters
-        # )
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            msg = self.mav_conn.recv_match(
+                type=["COMMAND_ACK", "HEARTBEAT"],
+                blocking=True,
+                timeout=1,
+            )
+            if msg is None:
+                continue
 
-        # prearm_passed = self.do_prearm_checks()
-        # is_armed = False
-        # start_time = time.time()
-        # curr_time = start_time
+            if (msg.get_type() == "COMMAND_ACK"
+                    and msg.command == mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM
+                    and msg.result != mavutil.mavlink.MAV_RESULT_ACCEPTED):
+                print(f"Arm rejected: result={msg.result}")
+                return False
 
-        # while prearm_passed and curr_time - start_time <= self.ARMING_TIMEOUT:
-        #     ConsoleLogger.log("Arming vehicle...")
-        # Send command to arm
-        # self.mav_conn.mav.send(arm_message)
+            if msg.get_type() == "HEARTBEAT":
+                armed = bool(
+                    msg.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
+                )
+                if armed:
+                    return True
 
-        #     # wait COMMAND_ACK message
-        #     message = self.mav_conn.recv_match(
-        #         type=dialect.MAVLink_command_ack_message.msgname, blocking=True
-        #     )
-        #     message = message.to_dict()
-        #     curr_time = time.time()
-        #     # check if the vehicle is armed
-        #     if (
-        #         message["result"] == dialect.MAV_RESULT_ACCEPTED
-        #         and message["command"] == dialect.MAV_CMD_COMPONENT_ARM_DISARM
-        #     ):
-
-        #         # print that vehicle is armed
-        #         ConsoleLogger.log("Vehicle is armed!")
-        #         is_armed = True
-        #         break
-
-        #     else:
-
-        #         # print that vehicle is not armed
-        #         ConsoleLogger.log("Waiting for vehicle to be armed...")
-
-        #     # wait some time  
-        #     time.sleep(10)
-
-        # if curr_time - start_time > self.ARMING_TIMEOUT:
-        #     ConsoleLogger.log("Arming timed out")
-
-        # return is_armed
+        return False
 
     def disarm_vehicle(self, force_disarm: bool):
         """
@@ -560,21 +539,62 @@ class MAVLinkInterface:
             0,  # yaw_rate (rotation velocity around the Z-axis)
         )
 
-    def follow_target(self, lat, lon, alt, vx, vy):
+    def _target_encoder(self):
+        """
+        Return the MAVLink encoder used to publish FOLLOW_TARGET.
 
-        self.mav_conn.mav.follow_target_send(
-            int(time.time() * 1e6),  # timestamp (microseconds, int)
-            0b00000011,  # est_capabilities (int)
+        It writes to the SAME link as every other command (so the flight test and
+        the HITL test exercise identical transport) but stamps the packets with
+        the target's own system id instead of the GCS id 255.
+        """
+        base = self.mav_conn.mav
+
+        if self.target_src_system is None or self.target_src_system == base.srcSystem:
+            return base
+
+        enc = self._target_mav
+        if (enc is None
+                or enc.srcSystem != self.target_src_system
+                or enc.srcComponent != self.target_src_component):
+            enc = type(base)(
+                self.mav_conn,
+                srcSystem=int(self.target_src_system),
+                srcComponent=int(self.target_src_component),
+            )
+            self._target_mav = enc
+
+        return enc
+
+    def follow_target_timestamp_ms(self):
+        """
+        FOLLOW_TARGET.timestamp is MILLISECONDS (common.xml units="ms"), and
+        AP_Follow feeds it to its jitter filter as milliseconds. Use the sender's
+        own monotonic clock, starting near zero so it cannot wrap a 32-bit value.
+        """
+        return int((time.monotonic() - self._target_clock0) * 1000.0)
+
+    def follow_target(self, lat, lon, alt, vx, vy, vz=0.0):
+        """
+        Publish the target state: position (deg, deg, m AMSL) and NED velocity (m/s).
+        Same message, rate and transport as flight; only the payload is hardened.
+        """
+        timestamp_ms = self.follow_target_timestamp_ms()
+
+        self._target_encoder().follow_target_send(
+            timestamp_ms,  # timestamp (ms, sender clock)
+            0b00000011,  # est_capabilities: position + velocity
             int(lat * 1e7),  # lat (degE7, int)
             int(lon * 1e7),  # lon (degE7, int)
             float(alt),  # alt (float)
-            [float(vx), float(vy), 0.0],  # vel (float[3])
+            [float(vx), float(vy), float(vz)],  # vel (float[3])
             [0.0, 0.0, 0.0],  # acc (float[3])
-            [0.0, 0.0, 0.0, 0.0],  # attitude_q (float[4])
+            [1.0, 0.0, 0.0, 0.0],  # attitude_q: valid identity (ignored: bit 3 not set)
             [0.0, 0.0, 0.0],  # rates (float[3])
             [0.0, 0.0, 0.0],  # position_cov (float[3])
             0,  # custom_state (int, not float!)
         )
+
+        return timestamp_ms
 
     # GPS message
     def send_gps_position(self, lat, lon, alt, relative_alt, vx, vy, vz):
