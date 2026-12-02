@@ -1,0 +1,1867 @@
+{
+  "run_id": "20261201_104815",
+  "results": [
+    {
+      "scenario": "full_landing",
+      "title": "Nominal landing on a stationary target",
+      "passed": false,
+      "reason": "missing edges: DESCENT->TERMINAL, TERMINAL->TOUCHDOWN; forbidden state entered: FOLLOW->HOLD, ABORT->RECOVERY, APPROACH->HOLD, HOLD->ABORT, DESCENT->HOLD",
+      "text_edges": [
+        [
+          0.01,
+          "INITIALIZE",
+          "TARGET_ACQ",
+          "Valid target"
+        ],
+        [
+          1.02,
+          "TARGET_ACQ",
+          "FOLLOW",
+          "Target state validated"
+        ],
+        [
+          2.01,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          7.01,
+          "HOLD",
+          "ABORT",
+          "Recovery timeout"
+        ],
+        [
+          7.02,
+          "ABORT",
+          "RECOVERY",
+          "Abort action initiated"
+        ],
+        [
+          12.18,
+          "RECOVERY",
+          "FOLLOW",
+          "Landing attempt permitted again"
+        ],
+        [
+          13.01,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          14.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          15.01,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          16.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          17.01,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          19.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          23.02,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          26.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          28.01,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          29.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          30.02,
+          "FOLLOW",
+          "HOLD",
+          "Tracking degradation"
+        ],
+        [
+          32.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          32.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          33.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          34.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          34.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          35.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          36.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          36.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          37.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          39.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          39.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          40.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          42.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          42.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          44.01,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          45.01,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          45.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          47.01,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          48.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          48.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          50.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          51.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          51.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          52.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          54.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          54.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          55.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          56.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          56.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          57.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          58.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          58.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          59.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          61.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          61.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          62.02,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          63.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          63.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          64.01,
+          "APPROACH",
+          "HOLD",
+          "Conditions unstable"
+        ],
+        [
+          65.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          65.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          65.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          67.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          68.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          68.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          68.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          70.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          71.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          71.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          71.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          72.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          73.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          73.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          73.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          74.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          75.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          75.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          75.02,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          76.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          78.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          78.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          78.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          79.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          80.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          80.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          80.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          81.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          83.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          83.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          83.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          84.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          85.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          85.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          85.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          86.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          87.02,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          87.02,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          87.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          88.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          91.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          91.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          91.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          93.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          94.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          94.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          94.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          95.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          96.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          96.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          96.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          100.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          101.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          101.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          101.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          102.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          103.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          103.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          103.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          104.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          107.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          107.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          107.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          108.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          109.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          109.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          109.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          110.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          111.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          111.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          111.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          112.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          114.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          114.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          114.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          116.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          119.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          119.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          119.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          120.02,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          122.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          122.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          122.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          123.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          124.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          124.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          124.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          125.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          127.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          127.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          127.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          128.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          131.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          131.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          131.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          132.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          135.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          135.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          135.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          136.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          137.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          137.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          137.03,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          139.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          140.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          140.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          140.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          141.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          142.03,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          142.03,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          142.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          143.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          144.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          144.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          144.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          145.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          146.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          146.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          146.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          147.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          148.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          148.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          148.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          150.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          151.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          151.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          151.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          152.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          154.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          154.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          154.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          155.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          156.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          156.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          156.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          157.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          160.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          160.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          160.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          161.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          162.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          162.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          162.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          163.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          167.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          167.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          167.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          168.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          169.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          169.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          169.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          170.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          172.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          172.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          172.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          173.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          174.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          174.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          174.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          176.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          178.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          178.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          178.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          179.03,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          180.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          180.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          180.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          182.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          183.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          183.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          183.04,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          184.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          188.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          188.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          188.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          189.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          190.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          190.04,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          190.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          191.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          196.04,
+          "HOLD",
+          "ABORT",
+          "Recovery timeout"
+        ],
+        [
+          196.04,
+          "ABORT",
+          "RECOVERY",
+          "Abort action initiated"
+        ],
+        [
+          201.12,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          201.12,
+          "RECOVERY",
+          "FOLLOW",
+          "Landing attempt permitted again"
+        ],
+        [
+          201.12,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          202.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          203.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          203.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          203.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          204.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          206.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          206.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          206.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          207.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          208.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          208.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          208.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          209.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          210.04,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          210.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          210.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          211.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          212.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          212.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          212.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          213.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          214.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          214.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          214.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          215.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          216.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          216.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          216.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          217.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          219.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          219.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          219.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          220.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          221.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          221.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          221.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          222.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          223.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          223.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          223.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          224.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          226.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          226.06,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          226.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          227.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          228.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          228.06,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          228.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          229.05,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          230.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          230.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          230.06,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          231.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          233.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          233.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          233.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          234.04,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          236.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          236.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          236.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ],
+        [
+          237.05,
+          "DESCENT",
+          "HOLD",
+          "Safety condition violated"
+        ],
+        [
+          239.05,
+          "HOLD",
+          "FOLLOW",
+          "Tracking recovered"
+        ],
+        [
+          239.05,
+          "FOLLOW",
+          "APPROACH",
+          "Approach envelope reached"
+        ],
+        [
+          239.05,
+          "APPROACH",
+          "DESCENT",
+          "Landing conditions authorized"
+        ]
+      ],
+      "polled_edges": [],
+      "csv": "/home/rasas-lab/Ardupilot/TARLAND_logs/SITL_state_tests/CSV/tarland_sitl_20261201_104815_full_landing.csv",
+      "timeline": "/home/rasas-lab/Ardupilot/TARLAND_logs/SITL_state_tests/Plots/tarland_sitl_20261201_104815_full_landing_timeline.png",
+      "max_send_gap_s": 1.01
+    }
+  ],
+  "covered_edges": [],
+  "uncovered_edges": [
+    "INITIALIZE->TARGET_ACQ",
+    "INITIALIZE->ABORT",
+    "TARGET_ACQ->FOLLOW",
+    "TARGET_ACQ->HOLD",
+    "FOLLOW->APPROACH",
+    "FOLLOW->HOLD",
+    "APPROACH->DESCENT",
+    "APPROACH->HOLD",
+    "DESCENT->TERMINAL",
+    "DESCENT->HOLD",
+    "TERMINAL->TOUCHDOWN",
+    "TERMINAL->ABORT",
+    "HOLD->FOLLOW",
+    "HOLD->ABORT",
+    "ABORT->RECOVERY",
+    "RECOVERY->FOLLOW",
+    "RECOVERY->LAND"
+  ]
+}

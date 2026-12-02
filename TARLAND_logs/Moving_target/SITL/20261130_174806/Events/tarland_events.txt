@@ -1,0 +1,7 @@
+[     0.000s] SCRIPT_START | Scenario=nominal
+[     1.274s] CONNECTIONS_READY | Vehicle, diagnostic and target links initialized
+[     1.274s] MODE_CHANGE_REQUEST | Requesting GUIDED
+[     1.682s] MODE_OBSERVED | None -> GUIDED
+[     1.683s] HOME_GPS | Initial vehicle GPS reference
+[     1.683s] ARM_REQUEST
+[    31.704s] PYTHON_EXCEPTION | TimeoutError('Vehicle did not become armed within 30.0s.')

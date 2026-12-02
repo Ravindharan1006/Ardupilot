@@ -1,0 +1,35 @@
+{
+  "run_id": "20261201_103558",
+  "results": [
+    {
+      "scenario": "full_landing",
+      "title": "Nominal landing on a stationary target",
+      "passed": false,
+      "reason": "exception: RuntimeError('could not arm')",
+      "text_edges": [],
+      "polled_edges": [],
+      "csv": "/home/rasas-lab/Ardupilot/TARLAND_logs/SITL_state_tests/CSV/tarland_sitl_20261201_103558_full_landing.csv",
+      "timeline": "/home/rasas-lab/Ardupilot/TARLAND_logs/SITL_state_tests/Plots/tarland_sitl_20261201_103558_full_landing_timeline.png"
+    }
+  ],
+  "covered_edges": [],
+  "uncovered_edges": [
+    "INITIALIZE->TARGET_ACQ",
+    "INITIALIZE->ABORT",
+    "TARGET_ACQ->FOLLOW",
+    "TARGET_ACQ->HOLD",
+    "FOLLOW->APPROACH",
+    "FOLLOW->HOLD",
+    "APPROACH->DESCENT",
+    "APPROACH->HOLD",
+    "DESCENT->TERMINAL",
+    "DESCENT->HOLD",
+    "TERMINAL->TOUCHDOWN",
+    "TERMINAL->ABORT",
+    "HOLD->FOLLOW",
+    "HOLD->ABORT",
+    "ABORT->RECOVERY",
+    "RECOVERY->FOLLOW",
+    "RECOVERY->LAND"
+  ]
+}

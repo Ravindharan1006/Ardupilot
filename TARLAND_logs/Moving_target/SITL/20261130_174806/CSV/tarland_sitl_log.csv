@@ -1,0 +1,8 @@
+event,elapsed_s,loop_dt_s,scheduled_dt_s,flight_mode,mode_change,armed,target_lat,target_lon,target_alt,target_vx,target_vy,target_vz,target_north_m,target_east_m,drone_lat,drone_lon,drone_alt,drone_relative_alt,drone_vx,drone_vy,drone_vz,drone_north_m,drone_east_m,horizontal_error_m,target_send_start_s,target_send_end_s,target_packets_sent,target_enabled,target_age_s,tl_state,tl_age,tl_dn,tl_de,tl_dd,tl_on,tl_oe,tl_od,tl_tvx,tl_tvy,tl_tvz,tl_cvx,tl_cvy,tl_cvz,details
+SCRIPT_START,0.000338,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Scenario=nominal
+CONNECTIONS_READY,1.274233,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"Vehicle, diagnostic and target links initialized"
+MODE_CHANGE_REQUEST,1.274394,,,,GUIDED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Requesting GUIDED
+MODE_OBSERVED,1.682234,,,GUIDED,None -> GUIDED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,None -> GUIDED
+HOME_GPS,1.682501,,,,,,,,,,,,,,-35.3630764,149.1652399,584.14,0.005,0.0,0.0,0.0,,,,,,,,,,,,,,,,,,,,,,,Initial vehicle GPS reference
+ARM_REQUEST,1.682567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PYTHON_EXCEPTION,31.704063,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TimeoutError('Vehicle did not become armed within 30.0s.')
