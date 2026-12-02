@@ -464,9 +464,6 @@ bool AP_Follow::get_ofs_pos_vel_accel_NED_m(Vector3p &pos_ofs_ned_m, Vector3f &v
 bool AP_Follow::get_target_dist_and_vel_NED_m(Vector3f &dist_ned, Vector3f &dist_with_offs, Vector3f &vel_ned)
 {
 
-    GCS_SEND_TEXT(MAV_SEVERITY_WARNING,
-            "Has Target Info=%d ",
-            (int)_estimate_valid);
     WITH_SEMAPHORE(_follow_sem);
     
     if (!_estimate_valid) {
