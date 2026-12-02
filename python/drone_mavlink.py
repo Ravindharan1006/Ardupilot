@@ -7,28 +7,46 @@ import time
 from pymavlink.dialects.v20 import common as mavlink2
 
 from mavlink_interface import MAVLinkInterface
+import re
+
+# index = value of the TL_STATE named float
+TARLAND_STATES = ["INITIALIZE", "TARGET_ACQ", "FOLLOW", "APPROACH", "DESCENT", "TERMINAL",
+                  "TOUCHDOWN", "HOLD", "ABORT", "RECOVERY", "LAND"]
+_TL_TRANSITION = re.compile(r"TL: (\w+) -> (\w+) \((.*?)\)")
 
 
 class DroneMavlink(MAVLinkInterface):
 
-    def __init__(self, connection_string="udp:127.0.0.1:14550"):
+    # def __init__(self, connection_string="udp:127.0.0.1:14550"):
 
-        super().__init__(connection_string, vehicle_type="copter")
-        self.mav_conn.target_system = 1
-        self.mav_conn.target_component = 1
-        # # self.mav_conn.target_component = mavutil.mavlink.MAV_TYPE_QUADROTOR
-        # self.mav_conn.target_component = mavlink2.MAV_TYPE_QUADROTOR
+    #     super().__init__(connection_string, vehicle_type="copter")
+    #     self.mav_conn.target_system = 1
+    #     self.mav_conn.target_component = 1
+    #     # # self.mav_conn.target_component = mavutil.mavlink.MAV_TYPE_QUADROTOR
+    #     # self.mav_conn.target_component = mavlink2.MAV_TYPE_QUADROTOR
         
-        # Latest TARLAND diagnostic data received from ArduPilot
+    #     # Latest TARLAND diagnostic data received from ArduPilot
+    #     self._latest_tarland_diagnostics = {}
+
+    #     # TARLAND status text ("TL: ...") reassembled from STATUSTEXT chunks
+    #     self._statustext_partial = {}                # id -> partial message
+    #     self._statustext_done = deque(maxlen=500)    # (rx_monotonic, severity, text)
+
+    #     # Tap EVERY message that pymavlink parses on this link. Methods such as
+    #     # request_message()/set_mode() call recv_match(type=...), which silently
+    #     # discards all other messages; the hook sees them first.
+    #     self.mav_conn.message_hooks.append(self._on_mavlink_message)
+
+    def __init__(self, connection_string="udp:127.0.0.1:14550",
+             target_system=None, target_component=1):
+        super().__init__(connection_string, vehicle_type="copter")
+        if target_system is not None:
+            self.mav_conn.target_system = int(target_system)
+        if target_component is not None:
+            self.mav_conn.target_component = int(target_component)
         self._latest_tarland_diagnostics = {}
-
-        # TARLAND status text ("TL: ...") reassembled from STATUSTEXT chunks
-        self._statustext_partial = {}                # id -> partial message
-        self._statustext_done = deque(maxlen=500)    # (rx_monotonic, severity, text)
-
-        # Tap EVERY message that pymavlink parses on this link. Methods such as
-        # request_message()/set_mode() call recv_match(type=...), which silently
-        # discards all other messages; the hook sees them first.
+        self._statustext_partial = {}
+        self._statustext_done = deque(maxlen=500)
         self.mav_conn.message_hooks.append(self._on_mavlink_message)
 
     def takeoff(self, target_altitude, wait_for_altitude=True):
@@ -137,16 +155,7 @@ class DroneMavlink(MAVLinkInterface):
         )
 
     def is_armed(self):
-
-        hb = self.mav_conn.messages.get("HEARTBEAT")
-
-        if hb is None:
-            return None
-
-        return bool(
-            hb.base_mode &
-            mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
-        )
+        return super().is_armed()
 
     # ------------------------------------------------------------------
     # TARLAND diagnostics (received from ArduPilot)
@@ -218,3 +227,72 @@ class DroneMavlink(MAVLinkInterface):
 
     def get_latest_tarland_diagnostics(self) -> dict:
         return self._latest_tarland_diagnostics.copy()
+
+    # ------------------------------------------------------------------
+    # Mission helpers shared by SITL / HITL / flight test scripts
+    # ------------------------------------------------------------------
+
+    def arm_and_takeoff(self, altitude, timeout=90.0):
+        """GUIDED -> arm (retrying) -> takeoff -> wait for altitude. Raises RuntimeError on failure."""
+        self.request_gps_stream(10)
+        self.set_mode("GUIDED")
+        time.sleep(1.0)
+        for _ in range(8):
+            self.arm_vehicle()
+            if self.wait_armed(True, 3.0):
+                break
+        else:
+            raise RuntimeError("vehicle did not arm (check pre-arm messages)")
+
+        self.drone_yaw_alignment_fix()   # needed on HITL, harmless elsewhere
+        self.takeoff(altitude, wait_for_altitude=False)
+
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            self.poll()
+            g = self.latest_gps()
+            if g and g["relative_alt"] >= altitude - 1.0:
+                return g
+            time.sleep(0.2)
+        raise RuntimeError("takeoff altitude not reached")
+
+    def land_and_disarm(self, timeout=150.0):
+        """Switch to LAND (if still armed) and wait for disarm. True if disarmed."""
+        self.poll()
+        if self.is_armed() is False:
+            return True
+        self.set_mode("LAND")
+        return self.wait_armed(False, timeout)
+
+    def clear_tarland(self):
+        """Forget diagnostics / status lines from earlier runs."""
+        self._latest_tarland_diagnostics.clear()
+        self._statustext_done.clear()
+        self._statustext_partial.clear()
+
+    def tarland_diag(self, max_age=2.0):
+        """
+        Latest TL_* values with the prefix stripped and lower-cased:
+        {"state": 4, "state_name": "DESCENT", "age": 0.01, "dn": ..., "cnt": ...}; {} if stale.
+        """
+        raw = self._latest_tarland_diagnostics
+        if not raw or time.monotonic() - raw.get("rx_time_s", 0.0) > max_age:
+            return {}
+        out = {k[3:].lower(): v for k, v in raw.items() if k.startswith("TL_")}
+        if "state" in out:
+            i = int(round(out["state"]))
+            out["state_name"] = TARLAND_STATES[i] if 0 <= i < len(TARLAND_STATES) else f"UNKNOWN_{i}"
+        return out
+
+    def get_new_transitions(self):
+        """
+        New firmware status lines: ([(rx_time, from, to, event)], [other "TL..." texts]).
+        """
+        trans, other = [], []
+        for rx_t, _sev, text in self.get_new_statustext():
+            m = _TL_TRANSITION.search(text)
+            if m:
+                trans.append((rx_t, *m.groups()))
+            else:
+                other.append(text)
+        return trans, other

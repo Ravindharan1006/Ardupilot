@@ -193,6 +193,13 @@ const AP_Param::GroupInfo ModeTarLand::var_info[] = {
     // @User: Standard
     AP_GROUPINFO("TD_CONF", 24, ModeTarLand, _td_conf, 1.0f),
 
+    // @Param: TD_MODE
+    // @DisplayName: TarLand horizontal velocity after ground contact
+    // @Description: What the horizontal velocity command is once ground contact is seen in TERMINAL. 0 = zero ground velocity (target is not carrying the vehicle: static ground, HITL, SITL). 1 = match the target's velocity, so the vehicle is stationary relative to a moving platform and its skids do not drag or trip
+    // @Values: 0:Zero ground velocity,1:Match target velocity
+    // @User: Standard
+    AP_GROUPINFO("TD_MODE", 25, ModeTarLand, _td_mode, 0),
+
     AP_GROUPEND
 };
 /**
@@ -758,7 +765,20 @@ void ModeTarLand::soft_land_target()
             _contact_relaxed = true;
             pos_control->relax_velocity_controller_NE();
         }
-        command_velocity(Vector3f{0.0f, 0.0f, -MAX(10.0f, _soft_descent_speed.get())});
+        Vector3f vel{0.0f, 0.0f, -MAX(10.0f, _soft_descent_speed.get())};
+        if (_td_mode.get() == 1) {
+            // Moving platform: stay still relative to it. Position error is not chased
+            // (that is what tipped the vehicle over), only the platform's own velocity
+            // is matched, and only while the estimate is fresh.
+            get_target_info();
+            if (_target_valid && has_target_info) {
+                Vector2f v_xy = target_vel.xy() * 100.0f;
+                v_xy.limit_length(pos_control->get_max_speed_NE_cms());
+                vel.x = v_xy.x;
+                vel.y = v_xy.y;
+            }
+        }
+        command_velocity(vel);
         return;
     }
 

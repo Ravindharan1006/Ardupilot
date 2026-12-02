@@ -1,37 +1,3 @@
-#!/usr/bin/env python3
-"""
-HITL_Moving_target_GPS_Log_v2.py
-
-Moving-target publisher + logger for TARLAND HITL and flight verification.
-
-Same architecture as HITL_Moving_target_GPS_Log.py:
-    GUIDED -> arm -> takeoff -> TARLAND -> 5 Hz target loop,
-    CSV event log (CSV/) and trajectory plot (Plots/).
-
-What is different (see TARLAND_Target_Tolerance_and_Changes.pdf):
-
-  * The target is sent through DroneMavlink.follow_target(), the SAME wrapper
-    call and MAVLink link the flight-test script uses, so HITL verifies the
-    exact code path that flies. The payload is hardened inside the wrapper:
-    millisecond timestamp, dedicated sender system id (default 42),
-    valid attitude quaternion.
-  * Sending happens FIRST in every tick and ticks follow an absolute schedule
-    (no drift, not delayed by the blocking GPS request that follows).
-  * The target position keeps moving while updates are suppressed
-    (dropout injection), exactly as a real target would.
-  * Firmware diagnostics are logged: TL_STATE / TL_AGE / TL_* named floats
-    and every "TL:" status line (state transitions, with the reason).
-  * Firmware parameters (FOLL_*, TLND_*) are read and logged before takeoff.
-  * A second plot (timeline) shows height, horizontal error, TARLAND state and
-    target age with the tolerance bands from the firmware parameters.
-
-Examples
-    python3 HITL_Moving_target_GPS_Log_v2.py
-    python3 HITL_Moving_target_GPS_Log_v2.py --dropout DESCENT:0.4
-    python3 HITL_Moving_target_GPS_Log_v2.py --dropout FOLLOW:2.0 --dropout TERMINAL:1.5
-    python3 HITL_Moving_target_GPS_Log_v2.py --dropout @45:0.3
-"""
-
 import os
 
 # Must be set before pymavlink is imported (the wrapper also sets it).

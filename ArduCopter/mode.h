@@ -2128,6 +2128,7 @@ private:
     AP_Float _xy_tol;                // m   hysteresis margin on XY limits
     AP_Float _td_hgt;                // m   below this height above target the vehicle counts as touching down
     AP_Float _td_conf;               // s   continuous contact before touchdown is forced (backup to land detector)
+    AP_Int8  _td_mode;               //     0 zero ground velocity at contact, 1 match target velocity
     AP_Float _loss_tol;              // s   target-invalid time tolerated before HOLD
 
     void update_contact_status();

@@ -48,7 +48,12 @@ class MAVLinkInterface:
         self._target_mav = None                # lazily created encoder
         self._target_clock0 = time.monotonic() # sender clock origin for timestamps
 
+        self._gps_cache = None                 # latest GLOBAL_POSITION_INT (see latest_gps)
+        self._heartbeat_cache = None           # HEARTBEAT from this target system only
         self.connect()
+        if self.mav_conn is not None:
+            self.mav_conn.message_hooks.append(self._cache_gps)
+            self.mav_conn.message_hooks.append(self._cache_heartbeat)
 
     def connect(self):
         """Connect to the MAVLink stream."""
@@ -136,53 +141,37 @@ class MAVLinkInterface:
             0,  # Additional parameters (set to 0)
         )
 
-        # Wait for and return the requested message
-        msg = self.mav_conn.recv_match(type=message_name, blocking=True, timeout=5)
-
-        if not msg:
-            return None
-        if msg.get_type() == "BAD_DATA":
-            if mavutil.all_printable(msg.data):
-                print(msg.data)
-            return None
-        else:
-
+        # Shared MAVProxy links can carry both vehicles; skip non-target replies.
+        end = time.monotonic() + 5.0
+        while time.monotonic() < end:
+            msg = self.mav_conn.recv_match(
+                type=message_name, blocking=True,
+                timeout=max(0.05, end - time.monotonic()),
+            )
+            if msg is None:
+                return None
             if msg.get_srcSystem() == target_system:
                 return msg
-            else:
-                return None
+        return None
 
-    def request_message_interval(self, message_id, message_interval, target_comp=None):
-
-        # Define command_long_encode message to send MAV_CMD_SET_MESSAGE_INTERVAL command
-        # param1: MAVLINK_MSG_ID_BATTERY_STATUS (message to stream)
-        # param2: 1000000 (Stream interval in microseconds)
-        message = self.connection.mav.command_long_encode(
-            self.connection.target_system,  # Target system ID
-            target_comp,  # Target component ID
-            mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL,  # ID of command to send
-            0,  # Confirmation
-            message_id,  # param1: Message ID to be streamed
-            message_interval,  # param2: Interval in microseconds
-            0,  # param3 (unused)
-            0,  # param4 (unused)
-            0,  # param5 (unused)
-            0,  # param5 (unused)
-            0,  # param6 (unused)
+    def request_message_interval(self, message_id, message_interval, target_comp=None, timeout=3.0):
+        """Request a message stream; return its ACK or None after a bounded wait."""
+        conn = self.mav_conn
+        component = target_comp or conn.target_component or 1
+        conn.mav.command_long_send(
+            conn.target_system, component,
+            mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL, 0,
+            message_id, message_interval, 0, 0, 0, 0, 0,
         )
-
-        # Send the COMMAND_LONG
-        self.connection.mav.send(message)
-        # Wait for a response (blocking) to the MAV_CMD_SET_MESSAGE_INTERVAL command and print result
-        response = self.connection.recv_match(type="COMMAND_ACK", blocking=True)
-        if (
-            response
-            and response.command == mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL
-            and response.result == mavutil.mavlink.MAV_RESULT_ACCEPTED
-        ):
-            return response
-        else:
-            return None
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            ack = conn.recv_match(
+                type="COMMAND_ACK", blocking=True,
+                timeout=min(0.5, end - time.monotonic()),
+            )
+            if ack is not None and ack.command == mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL:
+                return ack
+        return None
 
     # def do_prearm_checks(self):
     #     """
@@ -343,12 +332,8 @@ class MAVLinkInterface:
 
     def get_mode(self):
         """Return the current Ardupilot flight mode name."""
-
-        hb = self.mav_conn.recv_match(
-            type="HEARTBEAT",
-            blocking=False
-        )
-
+        self.poll()
+        hb = self._heartbeat_cache
         if hb is None:
             return None
 
@@ -709,6 +694,92 @@ class MAVLinkInterface:
         print(msg)
 
         return msg
+
+    # ------------------------------------------------------------------
+    # Generic helpers shared by the SITL / HITL / flight test scripts
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _text(value):
+        """MAVLink char array -> str."""
+        if isinstance(value, bytes):
+            value = value.decode("utf-8", errors="ignore")
+        return str(value).rstrip("\x00")
+
+    def poll(self, max_messages=500):
+        """Drain pending messages without blocking (message hooks see all of them)."""
+        count = 0
+        while count < max_messages and self.mav_conn.recv_match(blocking=False) is not None:
+            count += 1
+        return count
+
+    # Compatibility aliases used by the earlier state-test runner.
+    def poll_messages(self, max_messages=500):
+        return self.poll(max_messages)
+
+    def _cache_gps(self, _conn, msg):
+        if msg.get_type() == "GLOBAL_POSITION_INT" and msg.get_srcSystem() == self.mav_conn.target_system:
+            self._gps_cache = (time.monotonic(), msg)
+
+    def _cache_heartbeat(self, _conn, msg):
+        if msg.get_type() == "HEARTBEAT" and msg.get_srcSystem() == self.mav_conn.target_system:
+            self._heartbeat_cache = msg
+
+    def request_gps_stream(self, hz=10):
+        """Ask the vehicle to stream GLOBAL_POSITION_INT so latest_gps() is always fresh."""
+        self.request_message_interval(33, int(1e6 / hz))
+
+    def latest_gps(self, max_age=1.0):
+        """Non-blocking version of get_gps_position(); None if nothing fresh has arrived."""
+        if self._gps_cache is None or time.monotonic() - self._gps_cache[0] > max_age:
+            return None
+        m = self._gps_cache[1]
+        return {"lat": m.lat / 1e7, "lon": m.lon / 1e7, "alt": m.alt / 1000.0,
+                "relative_alt": m.relative_alt / 1000.0,
+                "vx": m.vx / 100.0, "vy": m.vy / 100.0, "vz": m.vz / 100.0}
+
+    def get_gps_position_cached(self, max_age=1.0):
+        return self.latest_gps(max_age)
+
+    def get_param(self, name, timeout=2.0):
+        """Read one parameter; None if it does not exist (e.g. firmware too old)."""
+        c = self.mav_conn
+        c.mav.param_request_read_send(c.target_system, c.target_component, name.encode("ascii"), -1)
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            msg = c.recv_match(type="PARAM_VALUE", blocking=True, timeout=max(0.05, end - time.monotonic()))
+            if msg is not None and self._text(msg.param_id) == name:
+                return float(msg.param_value)
+        return None
+
+    def set_param(self, name, value, timeout=2.0):
+        """Set a parameter and verify it by reading it back. Returns True on success."""
+        for _ in range(3):
+            self.send_set_parameter_direct(name, float(value))
+            got = self.get_param(name, timeout)
+            if got is not None and abs(got - float(value)) < 1e-3:
+                return True
+        return False
+
+    def snapshot_params(self, names):
+        return {n: self.get_param(n) for n in names}
+
+    def is_armed(self):
+        self.poll()
+        hb = self._heartbeat_cache
+        if hb is None:
+            return None
+        return bool(hb.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
+
+    def wait_armed(self, armed=True, timeout=30.0):
+        """Poll until the armed state equals `armed`; False on timeout."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            self.poll()
+            if self.is_armed() == armed:
+                return True
+            time.sleep(0.1)
+        return False
     
 if __name__ == "__main__":
     # Connect to drone

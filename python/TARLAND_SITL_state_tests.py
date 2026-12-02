@@ -46,6 +46,7 @@ matplotlib.use("Agg")
 from pymavlink import mavutil
 
 from drone_mavlink import DroneMavlink
+from rover_mavlink import RoverMavlink
 from HITL_Moving_target_GPS_Log_v2 import (
     STATE_NAMES,
     LOG_FIELDS,
@@ -309,6 +310,7 @@ def mode_safe(connection):
 
 def armed_safe(connection):
     try:
+        connection.poll()
         return connection.is_armed()
     except Exception:
         return None
@@ -338,7 +340,7 @@ def land_and_disarm(connection, timeout=150.0):
 # One scenario
 # --------------------------------------------------------------------------
 
-def run_scenario(connection, sc, out_dirs, run_id, args):
+def run_scenario(connection, sc, out_dirs, run_id, args, rover=None):
     csv_dir, plot_dir = out_dirs
     base = f"{run_id}_{sc.name}"
     csv_path = os.path.join(csv_dir, f"tarland_sitl_{base}.csv")
@@ -392,10 +394,30 @@ def run_scenario(connection, sc, out_dirs, run_id, args):
             raise RuntimeError(f"FOLL_SYSID={sysid} does not match sender id {connection.target_src_system}")
 
         # ---- GUIDED, arm, take off ----
+        connection.request_gps_stream(5)
         connection.set_mode("GUIDED")
-        time.sleep(1.5)
-        home = connection.get_gps_position()
+        home = None
+        gps_deadline = time.monotonic() + 10.0
+        while time.monotonic() < gps_deadline:
+            connection.poll()
+            home = connection.latest_gps(2.0)
+            if home is not None:
+                break
+            time.sleep(0.1)
+        if home is None:
+            raise RuntimeError("Copter has heartbeat but no fresh GPS; arm was not attempted")
         lat0, lon0, alt0 = home["lat"], home["lon"], home["alt"]
+
+        if rover is not None:
+            rover.request_gps_stream(5)
+            deadline = time.monotonic() + 15.0
+            while time.monotonic() < deadline:
+                rover.poll()
+                if rover.latest_gps(2.0) is not None:
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Rover heartbeat received but no GPS telemetry arrived")
 
         for attempt in range(6):
             connection.arm_vehicle()
@@ -453,9 +475,20 @@ def run_scenario(connection, sc, out_dirs, run_id, args):
             prev_t = now
             t_rel = now - c.t0
 
-            # ---- target kinematics (true target keeps moving even when muted) ----
-            base_n += vel_n * dt
-            base_e += vel_e * dt
+            # ---- target source: deterministic synthetic track or live Rover GPS ----
+            if rover is None:
+                base_n += vel_n * dt
+                base_e += vel_e * dt
+            else:
+                rover.poll_messages()
+                rover_gps = rover.get_gps_position_cached()
+                if rover_gps is not None:
+                    base_n = ((rover_gps["lat"] - lat0) * 111111.0
+                              + args.north)
+                    base_e = ((rover_gps["lon"] - lon0) * 111111.0
+                              * math.cos(math.radians(lat0)) + args.east)
+                    tgt_alt = rover_gps["alt"]
+                    vel_n, vel_e = rover_gps["vx"], rover_gps["vy"]
             tn = base_n + c.shift_n
             te = base_e + c.shift_e
             t_lat = lat0 + tn / 111111.0
@@ -618,8 +651,13 @@ def run_scenario(connection, sc, out_dirs, run_id, args):
 # --------------------------------------------------------------------------
 
 def main():
-    ap = argparse.ArgumentParser(description="TARLAND SITL state-machine test suite")
+    ap = argparse.ArgumentParser(description="TARLAND state-machine scenarios for SITL/HITL")
     ap.add_argument("--connection", default="udp:127.0.0.1:14550")
+    ap.add_argument("--target-system", type=int, help="override the Copter heartbeat system ID")
+    ap.add_argument("--target-source", choices=("synthetic", "rover"), default="synthetic",
+                    help="use an injected target track or live Rover GPS")
+    ap.add_argument("--rover-connection", default="udp:127.0.0.1:14560",
+                    help="Rover telemetry endpoint when --target-source=rover")
     ap.add_argument("-s", "--scenario", action="append", help="scenario name (repeatable); default all")
     ap.add_argument("--list", action="store_true", help="list scenarios and exit")
     ap.add_argument("--target-sysid", type=int, default=42)
@@ -637,6 +675,9 @@ def main():
             print(f"{'':<20} expects: " + ", ".join(f"{a}->{b}" for a, b in s.expect))
         return 0
 
+    if args.target_source == "rover" and args.rover_connection == args.connection:
+        raise SystemExit("Copter and Rover must use separate MAVLink endpoints")
+
     names = args.scenario or [s.name for s in SCENARIOS]
     for n in names:
         if n not in SCENARIO_BY_NAME:
@@ -649,16 +690,29 @@ def main():
     run_id = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
 
     print("Connecting to SITL...")
-    connection = DroneMavlink(connection_string=args.connection)
+    connection = DroneMavlink(connection_string=args.connection,
+                              target_system=args.target_system)
     connection.target_src_system = args.target_sysid if args.target_sysid > 0 else None
+    rover = RoverMavlink(connection_string=args.rover_connection) \
+        if args.target_source == "rover" else None
 
     results = []
     try:
+        if rover is not None:
+            print("Starting Rover target vehicle...")
+            rover.start()
+            rover.drive(args.vel_n, args.vel_e)
         for n in names:
-            results.append(run_scenario(connection, SCENARIO_BY_NAME[n], (csv_dir, plot_dir), run_id, args))
+            results.append(run_scenario(connection, SCENARIO_BY_NAME[n],
+                                        (csv_dir, plot_dir), run_id, args, rover))
     except KeyboardInterrupt:
         print("\nInterrupted.")
         land_and_disarm(connection)
+    finally:
+        if rover is not None:
+            rover.stop()
+            rover.disconnect()
+        connection.disconnect()
 
     # ---- summary ----
     print(f"\n{'#' * 78}\nSUMMARY\n{'#' * 78}")
